@@ -1,0 +1,374 @@
+<?xml version='1.0' encoding='utf-8'?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="SchoolAnalytics_TO_BE" targetNamespace="urn:school:demo:1.0">
+  <bpmn:process id="SaveResult" name="TO-BE · Сохранение результата и следующего действия" isExecutable="false">
+    <bpmn:documentation>«Нет действий» допустимо только по правилам: покупка либо прекращение/невозможность связи. Обычный отказ требует задачи реактивации.
+Сохранение включает результат, новые задачи, отмену устаревших задач и журнал. Ошибка транзакции оставляет прежнее состояние.
+Любое действие «Закрыть задачу» проходит этот же контроль. При конфликте версии карточка перечитывается и обязательства рассчитываются заново.
+Правила и ограничения: спецификация этапа 3 demo-1.0.</bpmn:documentation>
+    <bpmn:laneSet id="SaveResult_lanes">
+      <bpmn:lane id="SaveResult_staff" name="Сотрудник">
+        <bpmn:flowNodeRef>SaveResult_start</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>SaveResult_input</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>SaveResult_confirm</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="SaveResult_system" name="Система">
+        <bpmn:flowNodeRef>SaveResult_derive</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>SaveResult_need</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>SaveResult_propose</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>SaveResult_validate</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>SaveResult_valid</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>SaveResult_commit</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>SaveResult_end</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>SaveResult_error</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="SaveResult_start" name="Результат контакта получен">
+      <bpmn:outgoing>SaveResult_f1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="SaveResult_input" name="Внести результат и статус заявки">
+      <bpmn:incoming>SaveResult_f1</bpmn:incoming>
+      <bpmn:outgoing>SaveResult_f2</bpmn:outgoing>
+      <bpmn:incoming>SaveResult_f11</bpmn:incoming>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="SaveResult_derive" name="Рассчитать обязательные следующие действия">
+      <bpmn:incoming>SaveResult_f2</bpmn:incoming>
+      <bpmn:outgoing>SaveResult_f3</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="SaveResult_need" name="Нужны действия?">
+      <bpmn:incoming>SaveResult_f3</bpmn:incoming>
+      <bpmn:outgoing>SaveResult_f4</bpmn:outgoing>
+      <bpmn:outgoing>SaveResult_f12</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="SaveResult_propose" name="Предложить вид, срок и исполнителя">
+      <bpmn:incoming>SaveResult_f4</bpmn:incoming>
+      <bpmn:outgoing>SaveResult_f5</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="SaveResult_confirm" name="Подтвердить / изменить срок с обоснованием">
+      <bpmn:incoming>SaveResult_f5</bpmn:incoming>
+      <bpmn:outgoing>SaveResult_f6</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="SaveResult_validate" name="Проверить весь набор действий и версию карточки">
+      <bpmn:incoming>SaveResult_f6</bpmn:incoming>
+      <bpmn:outgoing>SaveResult_f7</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="SaveResult_valid" name="Всё допустимо?">
+      <bpmn:incoming>SaveResult_f7</bpmn:incoming>
+      <bpmn:outgoing>SaveResult_f8</bpmn:outgoing>
+      <bpmn:outgoing>SaveResult_f10</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="SaveResult_commit" name="Сверить версию; атомарно сохранить результат и задачи">
+      <bpmn:incoming>SaveResult_f8</bpmn:incoming>
+      <bpmn:outgoing>SaveResult_f9</bpmn:outgoing>
+      <bpmn:incoming>SaveResult_f12</bpmn:incoming>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="SaveResult_end" name="Сохранено">
+      <bpmn:incoming>SaveResult_f9</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:serviceTask id="SaveResult_error" name="Показать причину; не закрывать задачу">
+      <bpmn:incoming>SaveResult_f10</bpmn:incoming>
+      <bpmn:outgoing>SaveResult_f11</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:sequenceFlow id="SaveResult_f1" sourceRef="SaveResult_start" targetRef="SaveResult_input"/>
+    <bpmn:sequenceFlow id="SaveResult_f2" sourceRef="SaveResult_input" targetRef="SaveResult_derive"/>
+    <bpmn:sequenceFlow id="SaveResult_f3" sourceRef="SaveResult_derive" targetRef="SaveResult_need"/>
+    <bpmn:sequenceFlow id="SaveResult_f4" sourceRef="SaveResult_need" targetRef="SaveResult_propose" name="Да">
+      <bpmn:conditionExpression>Да</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="SaveResult_f5" sourceRef="SaveResult_propose" targetRef="SaveResult_confirm"/>
+    <bpmn:sequenceFlow id="SaveResult_f6" sourceRef="SaveResult_confirm" targetRef="SaveResult_validate"/>
+    <bpmn:sequenceFlow id="SaveResult_f7" sourceRef="SaveResult_validate" targetRef="SaveResult_valid"/>
+    <bpmn:sequenceFlow id="SaveResult_f8" sourceRef="SaveResult_valid" targetRef="SaveResult_commit" name="Да">
+      <bpmn:conditionExpression>Да</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="SaveResult_f9" sourceRef="SaveResult_commit" targetRef="SaveResult_end"/>
+    <bpmn:sequenceFlow id="SaveResult_f10" sourceRef="SaveResult_valid" targetRef="SaveResult_error" name="Нет">
+      <bpmn:conditionExpression>Нет</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="SaveResult_f11" sourceRef="SaveResult_error" targetRef="SaveResult_input" name="Исправить"/>
+    <bpmn:sequenceFlow id="SaveResult_f12" sourceRef="SaveResult_need" targetRef="SaveResult_commit" name="Нет: основание проверено">
+      <bpmn:conditionExpression>Нет: основание проверено</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="SaveResult_diagram">
+    <bpmndi:BPMNPlane id="SaveResult_plane" bpmnElement="SaveResult">
+      <bpmndi:BPMNShape id="SaveResult_staff_di" bpmnElement="SaveResult_staff" isHorizontal="true">
+        <dc:Bounds x="25" y="80" width="1550" height="200"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SaveResult_system_di" bpmnElement="SaveResult_system" isHorizontal="true">
+        <dc:Bounds x="25" y="280" width="1550" height="260"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SaveResult_start_di" bpmnElement="SaveResult_start">
+        <dc:Bounds x="65" y="155" width="30" height="30"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="25" y="125" width="110" height="25"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SaveResult_input_di" bpmnElement="SaveResult_input">
+        <dc:Bounds x="125" y="140" width="150" height="60"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SaveResult_derive_di" bpmnElement="SaveResult_derive">
+        <dc:Bounds x="310" y="335" width="155" height="65"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SaveResult_need_di" bpmnElement="SaveResult_need">
+        <dc:Bounds x="505" y="345" width="44" height="44"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="465" y="315" width="124" height="25"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SaveResult_propose_di" bpmnElement="SaveResult_propose">
+        <dc:Bounds x="585" y="335" width="155" height="65"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SaveResult_confirm_di" bpmnElement="SaveResult_confirm">
+        <dc:Bounds x="775" y="140" width="165" height="60"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SaveResult_validate_di" bpmnElement="SaveResult_validate">
+        <dc:Bounds x="975" y="335" width="175" height="65"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SaveResult_valid_di" bpmnElement="SaveResult_valid">
+        <dc:Bounds x="1180" y="345" width="44" height="44"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1140" y="315" width="124" height="25"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SaveResult_commit_di" bpmnElement="SaveResult_commit">
+        <dc:Bounds x="1260" y="335" width="170" height="65"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SaveResult_end_di" bpmnElement="SaveResult_end">
+        <dc:Bounds x="1470" y="350" width="32" height="32"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1430" y="320" width="112" height="25"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SaveResult_error_di" bpmnElement="SaveResult_error">
+        <dc:Bounds x="1010" y="465" width="165" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="SaveResult_f1_di" bpmnElement="SaveResult_f1">
+        <di:waypoint x="95" y="170"/>
+        <di:waypoint x="125" y="170"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SaveResult_f2_di" bpmnElement="SaveResult_f2">
+        <di:waypoint x="275" y="170"/>
+        <di:waypoint x="290" y="170"/>
+        <di:waypoint x="290" y="367"/>
+        <di:waypoint x="310" y="367"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SaveResult_f3_di" bpmnElement="SaveResult_f3">
+        <di:waypoint x="465" y="367"/>
+        <di:waypoint x="505" y="367"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SaveResult_f4_di" bpmnElement="SaveResult_f4">
+        <di:waypoint x="549" y="367"/>
+        <di:waypoint x="585" y="367"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SaveResult_f5_di" bpmnElement="SaveResult_f5">
+        <di:waypoint x="662" y="335"/>
+        <di:waypoint x="662" y="170"/>
+        <di:waypoint x="775" y="170"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SaveResult_f6_di" bpmnElement="SaveResult_f6">
+        <di:waypoint x="940" y="170"/>
+        <di:waypoint x="1062" y="170"/>
+        <di:waypoint x="1062" y="335"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SaveResult_f7_di" bpmnElement="SaveResult_f7">
+        <di:waypoint x="1150" y="367"/>
+        <di:waypoint x="1180" y="367"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SaveResult_f8_di" bpmnElement="SaveResult_f8">
+        <di:waypoint x="1224" y="367"/>
+        <di:waypoint x="1260" y="367"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SaveResult_f9_di" bpmnElement="SaveResult_f9">
+        <di:waypoint x="1430" y="367"/>
+        <di:waypoint x="1470" y="367"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SaveResult_f10_di" bpmnElement="SaveResult_f10">
+        <di:waypoint x="1202" y="389"/>
+        <di:waypoint x="1202" y="490"/>
+        <di:waypoint x="1175" y="490"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SaveResult_f11_di" bpmnElement="SaveResult_f11">
+        <di:waypoint x="1010" y="490"/>
+        <di:waypoint x="200" y="490"/>
+        <di:waypoint x="200" y="200"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SaveResult_f12_di" bpmnElement="SaveResult_f12">
+        <di:waypoint x="527" y="345"/>
+        <di:waypoint x="527" y="305"/>
+        <di:waypoint x="1345" y="305"/>
+        <di:waypoint x="1345" y="335"/>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+  <bpmn:process id="DailyControl" name="TO-BE · Ежедневный контроль исключений" isExecutable="false">
+    <bpmn:documentation>Отчёт: application_id, obligation_key, вид действия, ответственный, исходный/текущий срок, флаги missing/overdue/unassessable, причина.
+Отсутствие задачи и просрочка могут относиться к одному обязательству. Повторный запуск не создаёт дубликаты отчёта: ключ snapshot_T + obligation_key.
+Если исправление не помогло, исключение остаётся открытым и попадает в следующий отчёт. Сам отчёт не доказывает потерю клиента и не измеряет выручку.
+Правила и ограничения: спецификация этапа 3 demo-1.0.</bpmn:documentation>
+    <bpmn:laneSet id="DailyControl_lanes">
+      <bpmn:lane id="DailyControl_system2" name="Система">
+        <bpmn:flowNodeRef>DailyControl_timer</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>DailyControl_snapshot</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>DailyControl_expected</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>DailyControl_compare</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>DailyControl_issues</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>DailyControl_ok</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>DailyControl_report</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>DailyControl_recheck</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="DailyControl_owner" name="Ответственный">
+        <bpmn:flowNodeRef>DailyControl_review</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>DailyControl_finish</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="DailyControl_timer" name="Ежедневно 09:00">
+      <bpmn:outgoing>DailyControl_d1</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="DailyControl_timerdef">
+        <bpmn:documentation>Ежедневно 09:00 Europe/Moscow; концептуальная схема, расписание не развёрнуто.</bpmn:documentation>
+      </bpmn:timerEventDefinition>
+    </bpmn:startEvent>
+    <bpmn:serviceTask id="DailyControl_snapshot" name="Взять срез событий и правил на T">
+      <bpmn:incoming>DailyControl_d1</bpmn:incoming>
+      <bpmn:outgoing>DailyControl_d2</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="DailyControl_expected" name="Рассчитать обязательства без опоры на tasks">
+      <bpmn:incoming>DailyControl_d2</bpmn:incoming>
+      <bpmn:outgoing>DailyControl_d3</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="DailyControl_compare" name="Сопоставить задачи, сроки и факты">
+      <bpmn:incoming>DailyControl_d3</bpmn:incoming>
+      <bpmn:outgoing>DailyControl_d4</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="DailyControl_issues" name="Есть исключения?">
+      <bpmn:incoming>DailyControl_d4</bpmn:incoming>
+      <bpmn:outgoing>DailyControl_d5</bpmn:outgoing>
+      <bpmn:outgoing>DailyControl_d6</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="DailyControl_ok" name="Исключений нет">
+      <bpmn:incoming>DailyControl_d5</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:serviceTask id="DailyControl_report" name="Собрать отчёт по ответственным">
+      <bpmn:incoming>DailyControl_d6</bpmn:incoming>
+      <bpmn:outgoing>DailyControl_d7</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="DailyControl_review" name="Проверить причину и исправить карточку">
+      <bpmn:incoming>DailyControl_d7</bpmn:incoming>
+      <bpmn:outgoing>DailyControl_d8</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="DailyControl_recheck" name="Повторно проверить обязательство">
+      <bpmn:incoming>DailyControl_d8</bpmn:incoming>
+      <bpmn:outgoing>DailyControl_d9</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="DailyControl_finish" name="Результат проверки записан">
+      <bpmn:incoming>DailyControl_d9</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="DailyControl_d1" sourceRef="DailyControl_timer" targetRef="DailyControl_snapshot"/>
+    <bpmn:sequenceFlow id="DailyControl_d2" sourceRef="DailyControl_snapshot" targetRef="DailyControl_expected"/>
+    <bpmn:sequenceFlow id="DailyControl_d3" sourceRef="DailyControl_expected" targetRef="DailyControl_compare"/>
+    <bpmn:sequenceFlow id="DailyControl_d4" sourceRef="DailyControl_compare" targetRef="DailyControl_issues"/>
+    <bpmn:sequenceFlow id="DailyControl_d5" sourceRef="DailyControl_issues" targetRef="DailyControl_ok" name="Нет">
+      <bpmn:conditionExpression>Нет</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="DailyControl_d6" sourceRef="DailyControl_issues" targetRef="DailyControl_report" name="Да">
+      <bpmn:conditionExpression>Да</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="DailyControl_d7" sourceRef="DailyControl_report" targetRef="DailyControl_review"/>
+    <bpmn:sequenceFlow id="DailyControl_d8" sourceRef="DailyControl_review" targetRef="DailyControl_recheck"/>
+    <bpmn:sequenceFlow id="DailyControl_d9" sourceRef="DailyControl_recheck" targetRef="DailyControl_finish"/>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="DailyControl_diagram">
+    <bpmndi:BPMNPlane id="DailyControl_plane" bpmnElement="DailyControl">
+      <bpmndi:BPMNShape id="DailyControl_system2_di" bpmnElement="DailyControl_system2" isHorizontal="true">
+        <dc:Bounds x="25" y="80" width="1550" height="200"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DailyControl_owner_di" bpmnElement="DailyControl_owner" isHorizontal="true">
+        <dc:Bounds x="25" y="280" width="1550" height="260"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DailyControl_timer_di" bpmnElement="DailyControl_timer">
+        <dc:Bounds x="65" y="160" width="32" height="32"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="25" y="130" width="112" height="25"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DailyControl_snapshot_di" bpmnElement="DailyControl_snapshot">
+        <dc:Bounds x="140" y="145" width="175" height="65"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DailyControl_expected_di" bpmnElement="DailyControl_expected">
+        <dc:Bounds x="365" y="145" width="190" height="65"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DailyControl_compare_di" bpmnElement="DailyControl_compare">
+        <dc:Bounds x="605" y="145" width="180" height="65"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DailyControl_issues_di" bpmnElement="DailyControl_issues">
+        <dc:Bounds x="840" y="155" width="44" height="44"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="800" y="125" width="124" height="25"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DailyControl_ok_di" bpmnElement="DailyControl_ok">
+        <dc:Bounds x="950" y="110" width="32" height="32"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="910" y="80" width="112" height="25"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DailyControl_report_di" bpmnElement="DailyControl_report">
+        <dc:Bounds x="930" y="210" width="180" height="55"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DailyControl_review_di" bpmnElement="DailyControl_review">
+        <dc:Bounds x="1160" y="340" width="190" height="65"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DailyControl_recheck_di" bpmnElement="DailyControl_recheck">
+        <dc:Bounds x="1395" y="145" width="150" height="65"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DailyControl_finish_di" bpmnElement="DailyControl_finish">
+        <dc:Bounds x="1470" y="355" width="32" height="32"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1430" y="399" width="112" height="25"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="DailyControl_d1_di" bpmnElement="DailyControl_d1">
+        <di:waypoint x="97" y="176"/>
+        <di:waypoint x="140" y="176"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DailyControl_d2_di" bpmnElement="DailyControl_d2">
+        <di:waypoint x="315" y="176"/>
+        <di:waypoint x="365" y="176"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DailyControl_d3_di" bpmnElement="DailyControl_d3">
+        <di:waypoint x="555" y="176"/>
+        <di:waypoint x="605" y="176"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DailyControl_d4_di" bpmnElement="DailyControl_d4">
+        <di:waypoint x="785" y="176"/>
+        <di:waypoint x="840" y="176"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DailyControl_d5_di" bpmnElement="DailyControl_d5">
+        <di:waypoint x="862" y="155"/>
+        <di:waypoint x="862" y="126"/>
+        <di:waypoint x="950" y="126"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DailyControl_d6_di" bpmnElement="DailyControl_d6">
+        <di:waypoint x="862" y="199"/>
+        <di:waypoint x="862" y="237"/>
+        <di:waypoint x="930" y="237"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DailyControl_d7_di" bpmnElement="DailyControl_d7">
+        <di:waypoint x="1110" y="237"/>
+        <di:waypoint x="1255" y="237"/>
+        <di:waypoint x="1255" y="340"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DailyControl_d8_di" bpmnElement="DailyControl_d8">
+        <di:waypoint x="1350" y="372"/>
+        <di:waypoint x="1375" y="372"/>
+        <di:waypoint x="1375" y="176"/>
+        <di:waypoint x="1395" y="176"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DailyControl_d9_di" bpmnElement="DailyControl_d9">
+        <di:waypoint x="1470" y="210"/>
+        <di:waypoint x="1470" y="320"/>
+        <di:waypoint x="1486" y="320"/>
+        <di:waypoint x="1486" y="355"/>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

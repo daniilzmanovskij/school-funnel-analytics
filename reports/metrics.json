@@ -1,0 +1,244 @@
+{
+  "data_kind": "SYNTHETIC",
+  "snapshot": "2026-11-26T06:00:00+00:00",
+  "seed": 20261126,
+  "rule_version": "demo-1.1",
+  "canonical_applications": 204,
+  "mature_applications": 192,
+  "preliminary_applications": 12,
+  "stages": [
+    192,
+    180,
+    151,
+    133,
+    125
+  ],
+  "step_rates": [
+    null,
+    0.9375,
+    0.8388888888888889,
+    0.8807947019867549,
+    0.9398496240601504
+  ],
+  "overall_conversion": 0.6510416666666666,
+  "first_attempt_median": 71.0,
+  "first_attempt_p90": 108.0,
+  "first_contact_median": 77.5,
+  "without_attempt": 12,
+  "sla": {
+    "first": {
+      "eligible": 204,
+      "on_time": 166,
+      "rate": 0.8137254901960784
+    },
+    "repeat": {
+      "eligible": 67,
+      "on_time": 63,
+      "rate": 0.9402985074626866
+    },
+    "confirmation": {
+      "eligible": 339,
+      "on_time": 320,
+      "rate": 0.943952802359882
+    },
+    "followup": {
+      "eligible": 53,
+      "on_time": 44,
+      "rate": 0.8301886792452831
+    }
+  },
+  "active_obligations": 79,
+  "missing_obligations": 15,
+  "overdue_obligations": 33,
+  "missing_applications": 15,
+  "active_applications": 79,
+  "exceptions": 41,
+  "segments": {
+    "source": [
+      {
+        "source": "referral",
+        "applications": 47,
+        "contacts": 42,
+        "bookings": 40,
+        "attended": 37,
+        "purchases": 33,
+        "median_first_attempt": 65.0,
+        "conversion": 0.7021276596
+      },
+      {
+        "source": "social",
+        "applications": 53,
+        "contacts": 48,
+        "bookings": 37,
+        "attended": 30,
+        "purchases": 29,
+        "median_first_attempt": 60.5,
+        "conversion": 0.5471698113
+      },
+      {
+        "source": "walk_in",
+        "applications": 49,
+        "contacts": 48,
+        "bookings": 39,
+        "attended": 36,
+        "purchases": 35,
+        "median_first_attempt": 67.0,
+        "conversion": 0.7142857143
+      },
+      {
+        "source": "website",
+        "applications": 43,
+        "contacts": 42,
+        "bookings": 35,
+        "attended": 30,
+        "purchases": 28,
+        "median_first_attempt": 82.5,
+        "conversion": 0.6511627907
+      }
+    ],
+    "employee": [
+      {
+        "employee": "E01",
+        "applications": 28,
+        "contacts": 28,
+        "bookings": 20,
+        "attended": 17,
+        "purchases": 17,
+        "median_first_attempt": 65.0,
+        "conversion": 0.6071428571
+      },
+      {
+        "employee": "E02",
+        "applications": 29,
+        "contacts": 27,
+        "bookings": 20,
+        "attended": 18,
+        "purchases": 17,
+        "median_first_attempt": 81.0,
+        "conversion": 0.5862068966
+      },
+      {
+        "employee": "E03",
+        "applications": 19,
+        "contacts": 19,
+        "bookings": 17,
+        "attended": 16,
+        "purchases": 14,
+        "median_first_attempt": 60.0,
+        "conversion": 0.7368421053
+      },
+      {
+        "employee": "E04",
+        "applications": 31,
+        "contacts": 30,
+        "bookings": 26,
+        "attended": 24,
+        "purchases": 22,
+        "median_first_attempt": 59.5,
+        "conversion": 0.7096774194
+      },
+      {
+        "employee": "E05",
+        "applications": 35,
+        "contacts": 30,
+        "bookings": 27,
+        "attended": 24,
+        "purchases": 21,
+        "median_first_attempt": 56.5,
+        "conversion": 0.6
+      },
+      {
+        "employee": "E06",
+        "applications": 21,
+        "contacts": 20,
+        "bookings": 17,
+        "attended": 14,
+        "purchases": 14,
+        "median_first_attempt": 82.5,
+        "conversion": 0.6666666667
+      },
+      {
+        "employee": "E07",
+        "applications": 29,
+        "contacts": 26,
+        "bookings": 24,
+        "attended": 20,
+        "purchases": 20,
+        "median_first_attempt": 80.0,
+        "conversion": 0.6896551724
+      }
+    ],
+    "week": [
+      {
+        "week": "2026-W36",
+        "applications": 23,
+        "contacts": 21,
+        "bookings": 19,
+        "attended": 16,
+        "purchases": 16,
+        "median_first_attempt": 95.0,
+        "conversion": 0.6956521739
+      },
+      {
+        "week": "2026-W37",
+        "applications": 20,
+        "contacts": 19,
+        "bookings": 15,
+        "attended": 10,
+        "purchases": 10,
+        "median_first_attempt": 76.0,
+        "conversion": 0.5
+      },
+      {
+        "week": "2026-W38",
+        "applications": 34,
+        "contacts": 32,
+        "bookings": 28,
+        "attended": 26,
+        "purchases": 23,
+        "median_first_attempt": 56.0,
+        "conversion": 0.6764705882
+      },
+      {
+        "week": "2026-W39",
+        "applications": 34,
+        "contacts": 32,
+        "bookings": 26,
+        "attended": 25,
+        "purchases": 24,
+        "median_first_attempt": 57.5,
+        "conversion": 0.7058823529
+      },
+      {
+        "week": "2026-W40",
+        "applications": 26,
+        "contacts": 25,
+        "bookings": 18,
+        "attended": 16,
+        "purchases": 16,
+        "median_first_attempt": 79.0,
+        "conversion": 0.6153846154
+      },
+      {
+        "week": "2026-W41",
+        "applications": 25,
+        "contacts": 25,
+        "bookings": 23,
+        "attended": 19,
+        "purchases": 18,
+        "median_first_attempt": 73.0,
+        "conversion": 0.72
+      },
+      {
+        "week": "2026-W42",
+        "applications": 30,
+        "contacts": 26,
+        "bookings": 22,
+        "attended": 21,
+        "purchases": 18,
+        "median_first_attempt": 63.0,
+        "conversion": 0.6
+      }
+    ]
+  }
+}

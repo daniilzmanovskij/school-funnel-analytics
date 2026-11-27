@@ -1,0 +1,39 @@
+{
+  "scope": "Pre-export review; synthetic data; no GitHub publication",
+  "python": {
+    "tests_run": 39,
+    "tests_executed": 35,
+    "skipped": 4,
+    "failures": 0,
+    "errors": 0,
+    "success": true,
+    "postgres_enabled": false,
+    "scope": "calendar, attribution, defects, family bans, visible evidence, request replay, date validation; optional SQL funnel/median parity and task matching against the shared Python obligation snapshot"
+  },
+  "postgres": {
+    "tests_run": 39,
+    "tests_executed": 39,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "success": true,
+    "postgres_enabled": true,
+    "scope": "calendar, attribution, defects, family bans, visible evidence, request replay, date validation; optional SQL funnel/median parity and task matching against the shared Python obligation snapshot"
+  },
+  "baseline_sha256_unchanged": {
+    "data/raw/dataset.json": true,
+    "data/clean/dataset.json": true,
+    "reports/metrics.json": true,
+    "reports/obligations.json": true,
+    "reports/funnel_rows.json": true,
+    "reports/exceptions.json": true
+  },
+  "visual_review_pages": {
+    "as_is": 8,
+    "to_be": 2,
+    "case_study": 22,
+    "portfolio_slides": 5
+  },
+  "github_actions_run": false,
+  "independence": "SQL/Python funnel and median; Python obligations shared through obligation_snapshot"
+}

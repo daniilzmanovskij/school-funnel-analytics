@@ -1,0 +1,11 @@
+{
+  "identical": true,
+  "files": {
+    "data/raw/dataset.json": "f1999083749d9fb87e046ab29b59787ba5c0b08821c4ae9eda73df5d76f22f1a",
+    "data/clean/dataset.json": "24b1dce244781768b6b66104911b295a3babb641cb380337ac8bf8fd5c368c94",
+    "reports/metrics.json": "cedd88f22d6c7a3dedcd337f39f9d3cb4228c9a5343cb11ff2cb4a84386f19ca",
+    "reports/obligations.json": "50c905f793dff554c4ab25dfa3c10227b93ff7579cfc9baa7d773e01c92e2a8b"
+  },
+  "seed": 20261126,
+  "snapshot": "2026-11-26T06:00:00+00:00"
+}

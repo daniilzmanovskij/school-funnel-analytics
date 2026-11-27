@@ -1,0 +1,50 @@
+{
+  "version": {
+    "date": "2026-11-25",
+    "tag": "v0.65.7.2",
+    "hash": "771ea87"
+  },
+  "cards": [
+    {
+      "name": "Воронка · синтетика",
+      "rows": 5,
+      "status": "completed"
+    },
+    {
+      "name": "Заявка → покупка, % · синтетика",
+      "rows": 1,
+      "status": "completed"
+    },
+    {
+      "name": "Без нужной задачи · заявки",
+      "rows": 1,
+      "status": "completed"
+    },
+    {
+      "name": "Просроченные действия",
+      "rows": 1,
+      "status": "completed"
+    },
+    {
+      "name": "SLA по действиям, % · синтетика",
+      "rows": 6,
+      "status": "completed"
+    },
+    {
+      "name": "Конверсия по источникам · синтетика",
+      "rows": 4,
+      "status": "completed"
+    },
+    {
+      "name": "Когорты по неделям · синтетика",
+      "rows": 7,
+      "status": "completed"
+    },
+    {
+      "name": "Контроль исключений · синтетика",
+      "rows": 41,
+      "status": "completed"
+    }
+  ],
+  "scope": "Historical verification of 8 dashboard queries in the development demo; not a public hosted dashboard."
+}

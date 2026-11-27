@@ -1,0 +1,16 @@
+.venv/
+venv/
+.runtime/
+__pycache__/
+*.py[cod]
+.env
+.env.*
+!.env.example
+*.log
+*.sqlite*
+*.db
+metabase.db*
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

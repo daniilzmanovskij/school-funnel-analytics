@@ -1,0 +1,97 @@
+[
+  {
+    "kind": "wrong_task",
+    "application_id": "edb467ab-6584-5d66-b424-15e03cda1644",
+    "obligation_key": "edb467ab-6584-5d66-b424-15e03cda1644/45817c97-d7ed-5536-958a-90b392ddd8ff/first_contact/0"
+  },
+  {
+    "kind": "missing_task",
+    "application_id": "f8d6cc97-f47b-5a81-9bf2-b9a18e8fff83",
+    "obligation_key": "f8d6cc97-f47b-5a81-9bf2-b9a18e8fff83/dd47fac3-40ea-5fed-932d-6d92126de5e3/reactivation/0"
+  },
+  {
+    "kind": "missing_task",
+    "application_id": "2d855acc-5224-5c2e-b9c8-ca31a0462f09",
+    "obligation_key": "2d855acc-5224-5c2e-b9c8-ca31a0462f09/86c6b78f-be7d-5788-b5c2-de19110fd4ea/reactivation/0"
+  },
+  {
+    "kind": "missing_task",
+    "application_id": "6484e7f3-1937-5b04-b47c-d15b73d7afe4",
+    "obligation_key": "6484e7f3-1937-5b04-b47c-d15b73d7afe4/26317058-95ad-5326-98f4-b69108e939d2/first_contact/0"
+  },
+  {
+    "kind": "missing_task",
+    "application_id": "a1aa3090-6fa4-5812-a08a-d91949cf8b9e",
+    "obligation_key": "a1aa3090-6fa4-5812-a08a-d91949cf8b9e/e8d5ebac-4a0a-5e71-b1b6-0045fee9ba06/reactivation/0"
+  },
+  {
+    "kind": "missing_task",
+    "application_id": "3e1d8b8a-23a4-55c9-9d5a-9717658a1ee3",
+    "obligation_key": "3e1d8b8a-23a4-55c9-9d5a-9717658a1ee3/8a600717-49fa-52f1-8dce-0662b6a4a82a/first_contact/0"
+  },
+  {
+    "kind": "missing_task",
+    "application_id": "68729b3d-06f2-5726-8fce-26e016c4331e",
+    "obligation_key": "68729b3d-06f2-5726-8fce-26e016c4331e/af3e871a-6f7a-55c0-8f84-5e1ae2438551/reactivation/0"
+  },
+  {
+    "kind": "missing_task",
+    "application_id": "94c75d51-c9b3-5bb4-b33c-cdd75acb9487",
+    "obligation_key": "94c75d51-c9b3-5bb4-b33c-cdd75acb9487/fddca8d5-2573-56cc-8aa3-fd72c20be03f/reactivation/0"
+  },
+  {
+    "kind": "false_completion",
+    "application_id": "e0a4b93d-f713-58cf-92b4-943b17fc3eb8",
+    "obligation_key": "e0a4b93d-f713-58cf-92b4-943b17fc3eb8/53c066d7-22dd-507c-b71e-ebc5c4a9a3c3/first_contact/0"
+  },
+  {
+    "kind": "missing_task",
+    "application_id": "788e8681-9915-5373-96a8-f729d79491d5",
+    "obligation_key": "788e8681-9915-5373-96a8-f729d79491d5/c3a29550-b385-5b78-a774-2909dfaaad9a/reactivation/0"
+  },
+  {
+    "kind": "missing_task",
+    "application_id": "0de041d4-fe52-5e87-845e-9f6702d86a21",
+    "obligation_key": "0de041d4-fe52-5e87-845e-9f6702d86a21/92b3cb32-7dd8-5e6d-b31e-b573556c9748/first_contact/0"
+  },
+  {
+    "kind": "missing_task",
+    "application_id": "9805fc8b-a464-5c79-8778-b154141f4c66",
+    "obligation_key": "9805fc8b-a464-5c79-8778-b154141f4c66/e9444571-2c96-55ef-a5ce-ad5a356a9e36/first_contact/0"
+  },
+  {
+    "kind": "missing_task",
+    "application_id": "b73b30f6-d2c0-51ba-b61c-756f9cb95151",
+    "obligation_key": "b73b30f6-d2c0-51ba-b61c-756f9cb95151/dc266fd8-c7fb-50e6-8802-7f7e6ef7dde2/reactivation/0"
+  },
+  {
+    "kind": "missing_task",
+    "application_id": "74e64254-7cd7-57bf-bf4c-e9dfdea925a3",
+    "obligation_key": "74e64254-7cd7-57bf-bf4c-e9dfdea925a3/c93332e1-f8c1-577c-ac7d-a97cc0204bbc/reactivation/0"
+  },
+  {
+    "kind": "missing_task",
+    "application_id": "d3c8a51b-362e-5f55-9ddc-56bac9ad7492",
+    "obligation_key": "d3c8a51b-362e-5f55-9ddc-56bac9ad7492/f92fd2d4-ef99-5c77-9247-21ff955a9cf7/first_contact/0"
+  },
+  {
+    "kind": "duplicate_application",
+    "id": "a3988597-48a2-5095-8a8c-531f65fc14de"
+  },
+  {
+    "kind": "duplicate_application",
+    "id": "c00d2684-e841-524c-a468-4319176148bf"
+  },
+  {
+    "kind": "duplicate_application",
+    "id": "f8c1f2d3-d493-5454-94a0-bd41b829bb4f"
+  },
+  {
+    "kind": "duplicate_event",
+    "id": "59a120eb-65ea-55a4-89b6-45f74617c18d"
+  },
+  {
+    "kind": "invalid_event_time",
+    "id": "d45280f9-336e-5d18-a364-0c8de53d38fb"
+  }
+]

@@ -1,0 +1,82 @@
+{
+  "name": "School Analytics · воронка и контроль · СИНТЕТИКА",
+  "cards": [
+    {
+      "name": "Воронка · синтетика",
+      "display": "funnel",
+      "sql": "SELECT stage,count FROM v_funnel_totals",
+      "visualization_settings": {
+        "graph.dimensions": [
+          "stage"
+        ],
+        "graph.metrics": [
+          "count"
+        ]
+      }
+    },
+    {
+      "name": "Заявка → покупка, % · синтетика",
+      "display": "scalar",
+      "sql": "SELECT round(100.0*sum(n4)/nullif(sum(n0),0),1) AS conversion_pct FROM v_funnel",
+      "visualization_settings": {}
+    },
+    {
+      "name": "Без нужной задачи · заявки",
+      "display": "scalar",
+      "sql": "SELECT count(distinct application_id) FROM v_control WHERE missing",
+      "visualization_settings": {}
+    },
+    {
+      "name": "Просроченные действия",
+      "display": "scalar",
+      "sql": "SELECT count(*) FROM v_control WHERE overdue",
+      "visualization_settings": {}
+    },
+    {
+      "name": "SLA по действиям, % · синтетика",
+      "display": "bar",
+      "sql": "SELECT action_type,on_time_pct FROM v_sla WHERE eligible>0 ORDER BY action_type",
+      "visualization_settings": {
+        "graph.dimensions": [
+          "action_type"
+        ],
+        "graph.metrics": [
+          "on_time_pct"
+        ]
+      }
+    },
+    {
+      "name": "Конверсия по источникам · синтетика",
+      "display": "bar",
+      "sql": "SELECT source,conversion_pct FROM v_sources ORDER BY source",
+      "visualization_settings": {
+        "graph.dimensions": [
+          "source"
+        ],
+        "graph.metrics": [
+          "conversion_pct"
+        ]
+      }
+    },
+    {
+      "name": "Когорты по неделям · синтетика",
+      "display": "line",
+      "sql": "SELECT week,applications,purchases FROM v_weeks ORDER BY week",
+      "visualization_settings": {
+        "graph.dimensions": [
+          "week"
+        ],
+        "graph.metrics": [
+          "applications",
+          "purchases"
+        ]
+      }
+    },
+    {
+      "name": "Контроль исключений · синтетика",
+      "display": "table",
+      "sql": "SELECT application_id,action_type,owner_id,due_at_original,missing,overdue FROM v_exceptions ORDER BY due_at_original",
+      "visualization_settings": {}
+    }
+  ]
+}

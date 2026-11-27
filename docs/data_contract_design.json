@@ -1,0 +1,535 @@
+{
+  "version": "demo-1.0",
+  "status": "design ready for synthetic implementation; not a deployed system",
+  "parameters": {
+    "rule_version": "demo-1.0",
+    "data_kind": "synthetic",
+    "timezone": "Europe/Moscow",
+    "cohort_horizon_days": 30,
+    "purchase_attribution_days": 14,
+    "duplicate_window_hours": 24,
+    "first_attempt_sla_working_minutes": 120,
+    "working_hours_local": [
+      "09:00",
+      "21:00"
+    ],
+    "working_days": "every day; no holidays in demo",
+    "initial_retry_intervals_days": [
+      1,
+      2,
+      3,
+      7,
+      14,
+      30
+    ],
+    "callback_retry_intervals_days": [
+      2,
+      4,
+      7,
+      10,
+      30
+    ],
+    "callback_retry_anchor": "previous failed attempt; demo interpretation",
+    "reactivation_calendar_months": 6,
+    "confirmation_day_before_hour": 18,
+    "confirmation_same_day_hour": 10,
+    "confirmation_cutoff_minutes_before_trial": 60,
+    "confirmation_retry_hours": 2,
+    "confirmation_day_before_max_attempts": 3,
+    "confirmation_same_day_max_attempts": 1,
+    "post_trial_without_admin_delay_working_minutes": 120,
+    "post_trial_with_admin_next_day_hour": 12,
+    "post_trial_retry_intervals_days": [
+      1,
+      3,
+      7
+    ],
+    "no_show_followup_working_minutes": 120,
+    "trial_outcome_grace_minutes": 60,
+    "report_time_local": "09:00",
+    "confirmation_workflow": "one obligation per checkpoint; response check + conditional call attempts",
+    "timestamp_storage": "UTC instants; business calendar in Europe/Moscow",
+    "notice": "All exact demo settings are design assumptions unless explicitly linked to SD-BR in the PDF."
+  },
+  "tables": {
+    "applications": [
+      {
+        "name": "application_id",
+        "type": "uuid PK",
+        "meaning": "Каноническая либо сырая заявка"
+      },
+      {
+        "name": "household_id",
+        "type": "uuid",
+        "meaning": "Искусственный ID семьи"
+      },
+      {
+        "name": "child_id",
+        "type": "uuid",
+        "meaning": "Искусственный ID ребёнка; два ребёнка = две заявки"
+      },
+      {
+        "name": "direction_code",
+        "type": "text",
+        "meaning": "Направление занятий"
+      },
+      {
+        "name": "created_at",
+        "type": "timestamptz",
+        "meaning": "Время поступления"
+      },
+      {
+        "name": "source",
+        "type": "text",
+        "meaning": "Первый источник; далее не перезаписывается"
+      },
+      {
+        "name": "initial_owner_id",
+        "type": "text",
+        "meaning": "Исполнитель на старте; сегмент воронки"
+      },
+      {
+        "name": "duplicate_of_id",
+        "type": "uuid FK applications nullable",
+        "meaning": "Только прямая ссылка на каноническую заявку"
+      },
+      {
+        "name": "status",
+        "type": "text",
+        "meaning": "open / won / closed; текущая проекция событий"
+      },
+      {
+        "name": "close_reason_code",
+        "type": "text nullable",
+        "meaning": "Исходный код; не доказанная причина ухода"
+      },
+      {
+        "name": "contact_permission",
+        "type": "text",
+        "meaning": "allowed / wrong_number / do_not_contact"
+      },
+      {
+        "name": "is_synthetic",
+        "type": "boolean",
+        "meaning": "Всегда true в демонстрационном наборе"
+      },
+      {
+        "name": "is_test",
+        "type": "boolean",
+        "meaning": "Служебная проверочная карточка; исключается из воронки"
+      },
+      {
+        "name": "row_version",
+        "type": "integer",
+        "meaning": "Версия всей карточки для атомарного сохранения"
+      }
+    ],
+    "events": [
+      {
+        "name": "event_id",
+        "type": "uuid PK",
+        "meaning": "Уникальное событие"
+      },
+      {
+        "name": "application_id",
+        "type": "uuid FK applications",
+        "meaning": "Всегда каноническая заявка"
+      },
+      {
+        "name": "event_type",
+        "type": "text",
+        "meaning": "Тип из словаря"
+      },
+      {
+        "name": "occurred_at",
+        "type": "timestamptz",
+        "meaning": "Когда произошло"
+      },
+      {
+        "name": "recorded_at",
+        "type": "timestamptz",
+        "meaning": "Когда попало в журнал"
+      },
+      {
+        "name": "event_seq",
+        "type": "bigint UNIQUE",
+        "meaning": "Порядок при совпадении времени"
+      },
+      {
+        "name": "actor_id",
+        "type": "text nullable",
+        "meaning": "Сотрудник либо system"
+      },
+      {
+        "name": "trial_id",
+        "type": "uuid FK trial_lessons nullable",
+        "meaning": "Версия записи"
+      },
+      {
+        "name": "task_id",
+        "type": "uuid FK tasks nullable",
+        "meaning": "Задача; допустим факт без задачи"
+      },
+      {
+        "name": "payment_id",
+        "type": "uuid FK payments nullable",
+        "meaning": "Для оплаты"
+      },
+      {
+        "name": "payload",
+        "type": "jsonb",
+        "meaning": "Контекст, исход, обязательство, причина отмены, срок"
+      },
+      {
+        "name": "rule_version",
+        "type": "text",
+        "meaning": "Версия правил на момент события"
+      },
+      {
+        "name": "idempotency_key",
+        "type": "text UNIQUE",
+        "meaning": "Ключ защиты от повторной доставки"
+      }
+    ],
+    "trial_lessons": [
+      {
+        "name": "trial_id",
+        "type": "uuid PK",
+        "meaning": "Одна версия записи; сохраняется после переноса"
+      },
+      {
+        "name": "application_id",
+        "type": "uuid FK applications",
+        "meaning": "Каноническая заявка"
+      },
+      {
+        "name": "created_at",
+        "type": "timestamptz",
+        "meaning": "Когда записали"
+      },
+      {
+        "name": "scheduled_at",
+        "type": "timestamptz",
+        "meaning": "Начало занятия"
+      },
+      {
+        "name": "scheduled_end_at",
+        "type": "timestamptz",
+        "meaning": "Плановое окончание"
+      },
+      {
+        "name": "actual_at",
+        "type": "timestamptz nullable",
+        "meaning": "Только подтверждённое посещение"
+      },
+      {
+        "name": "status",
+        "type": "text",
+        "meaning": "scheduled / attended / no_show / cancelled / rescheduled"
+      },
+      {
+        "name": "rescheduled_from_id",
+        "type": "uuid FK trial_lessons nullable UNIQUE",
+        "meaning": "Новая строка ссылается на предыдущую"
+      },
+      {
+        "name": "admin_present",
+        "type": "boolean nullable",
+        "meaning": "Был ли администратор после занятия"
+      }
+    ],
+    "payments": [
+      {
+        "name": "payment_id",
+        "type": "uuid PK",
+        "meaning": "Один финансовый факт"
+      },
+      {
+        "name": "application_id",
+        "type": "uuid FK applications",
+        "meaning": "Явная связь, без угадывания по семье"
+      },
+      {
+        "name": "paid_at",
+        "type": "timestamptz",
+        "meaning": "Время подтверждённой оплаты"
+      },
+      {
+        "name": "amount",
+        "type": "numeric(12,2)",
+        "meaning": "Положительная сумма"
+      },
+      {
+        "name": "currency",
+        "type": "text",
+        "meaning": "RUB в демо"
+      },
+      {
+        "name": "product_code",
+        "type": "text",
+        "meaning": "subscription / other"
+      },
+      {
+        "name": "status",
+        "type": "text",
+        "meaning": "confirmed / refunded / void"
+      },
+      {
+        "name": "reversed_at",
+        "type": "timestamptz nullable",
+        "meaning": "Для возврата/аннулирования"
+      },
+      {
+        "name": "external_key",
+        "type": "text UNIQUE",
+        "meaning": "Защита от повторной загрузки"
+      }
+    ],
+    "tasks": [
+      {
+        "name": "task_id",
+        "type": "uuid PK",
+        "meaning": "Задача исполнителя"
+      },
+      {
+        "name": "application_id",
+        "type": "uuid FK applications",
+        "meaning": "Каноническая заявка"
+      },
+      {
+        "name": "obligation_key",
+        "type": "text",
+        "meaning": "Стабильный ключ ожидаемого действия; сравнение с расчётом из событий"
+      },
+      {
+        "name": "trigger_event_id",
+        "type": "uuid FK events",
+        "meaning": "Событие-основание"
+      },
+      {
+        "name": "trial_id",
+        "type": "uuid FK trial_lessons nullable",
+        "meaning": "Версия записи для подтверждения"
+      },
+      {
+        "name": "action_type",
+        "type": "text",
+        "meaning": "first_contact / retry / callback / confirm_before / confirm_day / followup / reactivation"
+      },
+      {
+        "name": "owner_id",
+        "type": "text",
+        "meaning": "Текущий исполнитель"
+      },
+      {
+        "name": "created_at",
+        "type": "timestamptz",
+        "meaning": "Дата создания"
+      },
+      {
+        "name": "start_due_at_original",
+        "type": "timestamptz nullable",
+        "meaning": "Для подтверждений: исходный срок начала проверки"
+      },
+      {
+        "name": "due_at_original",
+        "type": "timestamptz",
+        "meaning": "Исходный срок завершения для SLA"
+      },
+      {
+        "name": "due_at_current",
+        "type": "timestamptz",
+        "meaning": "Текущий план завершения; изменение логируется"
+      },
+      {
+        "name": "status",
+        "type": "text",
+        "meaning": "open / completed / cancelled"
+      },
+      {
+        "name": "completed_at",
+        "type": "timestamptz nullable",
+        "meaning": "Только при подтверждённом результате"
+      },
+      {
+        "name": "cancelled_at",
+        "type": "timestamptz nullable",
+        "meaning": "Отмена с событием-причиной"
+      },
+      {
+        "name": "rule_version",
+        "type": "text",
+        "meaning": "Версия расчёта"
+      },
+      {
+        "name": "row_version",
+        "type": "integer",
+        "meaning": "Защита от одновременного сохранения"
+      }
+    ]
+  },
+  "event_dictionary": [
+    {
+      "type": "application_created",
+      "label": "Создана заявка",
+      "contract": "Один раз на каноническую заявку; источник и стартовый ответственный."
+    },
+    {
+      "type": "contact_attempted",
+      "label": "Попытка контакта",
+      "contract": "context, attempt_no, channel, outcome: no_answer / reached / invalid_number. Первая и повторная попытки - один тип; номер и контекст различаются."
+    },
+    {
+      "type": "contact_succeeded",
+      "label": "Успешный контакт",
+      "contract": "Содержательный двусторонний разговор или переписка о заявке. Ссылка attempt_event_id либо входящее сообщение. Доставка и автоответ не подходят."
+    },
+    {
+      "type": "callback_agreed",
+      "label": "Согласован контакт",
+      "contract": "agreed_at, reason, next_action_type. Дата клиента приоритетна, но должна быть допустима."
+    },
+    {
+      "type": "trial_booked",
+      "label": "Запись на пробное",
+      "contract": "trial_id и дата. Первая запись; перенос регистрируется отдельным событием."
+    },
+    {
+      "type": "trial_rescheduled",
+      "label": "Перезапись",
+      "contract": "old_trial_id, new_trial_id; прежняя строка rescheduled, новая scheduled. Для новой даты создаются новые обязательства."
+    },
+    {
+      "type": "message_sent",
+      "label": "Сообщение отправлено",
+      "contract": "message_id, channel, purpose: booking / day_before / day_of."
+    },
+    {
+      "type": "message_delivery_recorded",
+      "label": "Доставка сообщения",
+      "contract": "message_id, delivery_status: delivered / failed / unknown; не означает ответ."
+    },
+    {
+      "type": "confirmation_checked",
+      "label": "Проверено подтверждение",
+      "contract": "trial_id, checkpoint, response: yes / no / none, response_at nullable. При none или недоступном канале требуется звонок."
+    },
+    {
+      "type": "confirmation_processed",
+      "label": "Подтверждение обработано",
+      "contract": "checkpoint, result: confirmed / rescheduled / declined / no_response; evidence_event_ids. Завершение проверки с требуемыми попытками звонка."
+    },
+    {
+      "type": "trial_attended",
+      "label": "Пробное посещено",
+      "contract": "trial_id, actual_at; только подтверждённый факт посещения."
+    },
+    {
+      "type": "trial_no_show",
+      "label": "Неявка",
+      "contract": "trial_id; фиксация после окончания + 60 минут. Молчание CRM не равно неявке."
+    },
+    {
+      "type": "trial_cancelled",
+      "label": "Запись отменена",
+      "contract": "trial_id, reason; отмена не является переносом без новой даты."
+    },
+    {
+      "type": "subscription_paid",
+      "label": "Оплата абонемента",
+      "contract": "payment_id; подтверждённая оплата, product=subscription, amount > 0."
+    },
+    {
+      "type": "payment_reversed",
+      "label": "Возврат / аннулирование",
+      "contract": "payment_id, reversal_type; отменяет зачёт этой оплаты на срезе T."
+    },
+    {
+      "type": "application_closed",
+      "label": "Заявка закрыта",
+      "contract": "reason_code, reason_quality: literal / proxy / unknown. Обычный отказ сохраняет обязанность реактивации."
+    },
+    {
+      "type": "contact_permission_changed",
+      "label": "Возможность контакта изменена",
+      "contract": "permission, scope: application / household, reason. Запрет по семье распространяется на все её заявки."
+    },
+    {
+      "type": "task_created",
+      "label": "Задача создана",
+      "contract": "obligation_key, action_type, owner_id, start_due_at_original (подтверждения), due_at_original, due_at_current."
+    },
+    {
+      "type": "task_completed",
+      "label": "Задача выполнена",
+      "contract": "task_id, obligation_key, evidence_event_ids. Без результата действия не закрывает обязательство."
+    },
+    {
+      "type": "task_cancelled",
+      "label": "Задача отменена",
+      "contract": "task_id, reason, replacement_obligation_key nullable. Простое удаление не отменяет обязанность."
+    },
+    {
+      "type": "task_rescheduled",
+      "label": "Срок задачи изменён",
+      "contract": "task_id, old_due_at, new_due_at, reason. Исходный SLA не переписывается."
+    },
+    {
+      "type": "owner_changed",
+      "label": "Смена ответственного",
+      "contract": "old_owner_id, new_owner_id; для задачи task_id обязателен. Для заявки задаёт владельца ожидаемых действий без задач."
+    }
+  ],
+  "obligation_contract": {
+    "derived_from": "business events + versioned rules, independently of existing tasks",
+    "key": "application_id / trigger_event_id / action_type / checkpoint_or_attempt_index",
+    "fields": [
+      "obligation_key",
+      "application_id",
+      "trigger_event_id",
+      "action_type",
+      "trial_id",
+      "expected_owner_id",
+      "required_since",
+      "start_due_at_original",
+      "due_at_original",
+      "due_at_current",
+      "rule_version",
+      "cancelled_at",
+      "cancellation_reason",
+      "satisfied_at"
+    ],
+    "missing": "active, unsatisfied obligation with no valid open task; completed task without evidence is not valid",
+    "overdue": "active, unsatisfied obligation with T > due_at_original; may also be missing",
+    "task_match": "same application, key, action_type, trial version, rule version; owner assigned; current due equals allowed schedule",
+    "ontime": "valid completion evidence occurred_at <= due_at_original; confirmation also requires check started <= start_due_at_original; task flag alone does not suffice",
+    "cancel_before_deadline": "legitimate business cancellation before or at original deadline excludes from SLA denominator",
+    "cancel_after_deadline": "does not erase a previously missed SLA",
+    "observed_by": "occurred_at <= T and recorded_at <= T",
+    "unknown": "incomplete required fields or business history => unassessable, never automatically healthy"
+  },
+  "cohort_contract": {
+    "population": "canonical non-test applications created in [start,end), created_at + 30 days <= T",
+    "identity": "one child + one direction + one acquisition episode; household is not application",
+    "duplicates": "same child+direction within <=24h of earliest canonical created_at; no explicit new episode; first source wins; no transitive chain",
+    "window": "all funnel events within [created_at, created_at+30 days]; events known by T",
+    "ordering": "application <= successful contact <= first qualifying booking <= linked attendance <= attributed payment",
+    "purchase": "first un-reversed confirmed subscription payment linked to application within 14 days after qualifying attendance AND inside 30-day application window",
+    "denominator_zero": "NULL / not enough observations, never zero percent",
+    "segments": "first source; initial_owner_id for funnel; expected owner at deadline for action SLA; ISO week in Europe/Moscow"
+  },
+  "quality_checks": [
+    "unique PK and external idempotency keys",
+    "all FK resolve within same canonical application",
+    "recorded_at >= occurred_at in demo",
+    "no duplicate cycles or chains",
+    "acyclic trial reschedules, at most one successor and active appointment per application",
+    "valid time ordering and allowed enums",
+    "task status agrees with business evidence",
+    "immutable original due and logged changes",
+    "reconcile payment/trial events with table projections",
+    "contact ban forbids future outreach",
+    "retain unknown outcomes as unknown",
+    "derive obligations without reading tasks first; missing tasks remain detectable"
+  ]
+}

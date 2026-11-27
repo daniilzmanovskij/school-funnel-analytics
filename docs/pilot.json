@@ -1,0 +1,43 @@
+{
+  "status": "design only; no experiment conducted",
+  "hypothesis": "Mandatory matching next task plus exception review reduces households with missed required next actions.",
+  "unit": "household_id; both children always in the same arm",
+  "assignment": "1:1 stable household assignment, stratify initial source and acquisition week; keep assignment across staff changes",
+  "control": "AS-IS with existing automatic reminders",
+  "treatment": "AS-IS + proposed next task + validation before closure + exception report",
+  "estimand": "intention-to-treat effect of the complete control package, not individual components",
+  "primary": "share of eligible households with at least one missing required next action 15 minutes after the triggering operation during the first 14 days",
+  "denominator": "all randomized households with at least one action obligation in the 14-day window, including those whose UI closure was blocked",
+  "secondary": [
+    "on-time action completion",
+    "30-day application-to-purchase conversion",
+    "missing/overdue obligations per household"
+  ],
+  "guardrails": [
+    "p95 operation time increase <=20% (proposed threshold)",
+    "no contacts after explicit ban",
+    "no invalid tasks created just to bypass validation",
+    "trial show-up decline <=3 percentage points (proposed threshold)"
+  ],
+  "sample_assumptions": {
+    "p_control": 0.15,
+    "p_treatment": 0.1,
+    "alpha_two_sided": 0.05,
+    "power": 0.8,
+    "minimum_per_arm_normal_approximation": 686,
+    "reserve_fraction": 0.15,
+    "recruitment_per_arm": 808,
+    "total_recruitment": 1616
+  },
+  "timing": "2 weeks shadow instrumentation; then recruitment until target sample and at least 4 full weeks; 14 days maturity for primary, 30 for conversion; feasibility cap 8 weeks recruitment",
+  "inconclusive_rule": "if traffic cannot reach target by feasibility cap, report confidence intervals and insufficient power; do not declare no effect",
+  "analysis": "one primary test, two-sided 95% confidence interval for difference in household proportions; ITT; SRM check; no optional stopping",
+  "risks": [
+    "staff learning spills over between arms",
+    "small number of employees makes employee-cluster randomization poorly supported",
+    "instrumentation must log obligations independently of task creation",
+    "missing task metric can improve while actual calls remain late"
+  ],
+  "fallback": "Recommended first stage for one school: shadow logging and usability pilot, then pre/post observation without causal attribution. Do not claim effect.",
+  "feasibility": "1616 families are practically unattainable for one small school within the proposed recruitment window. This is a planning limitation, not measured traffic of a specific company. A full A/B requires a network or sufficient eligible traffic. Re-estimate baseline and sample size after shadow logging."
+}

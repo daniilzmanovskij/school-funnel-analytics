@@ -1,0 +1,22 @@
+[
+  {
+    "event_id": "d45280f9-336e-5d18-a364-0c8de53d38fb",
+    "application_id": "548a8dfe-a8ca-5e3e-8a72-f29c63634da0",
+    "event_type": "contact_attempted",
+    "occurred_at": null,
+    "recorded_at": "2026-09-03T15:29:00+00:00",
+    "event_seq": 999999,
+    "actor_id": "E04",
+    "trial_id": null,
+    "payment_id": null,
+    "task_id": null,
+    "payload": {
+      "context": "initial",
+      "attempt_no": 1,
+      "channel": "phone",
+      "outcome": "reached"
+    },
+    "rule_version": "demo-1.1",
+    "idempotency_key": "bad-event"
+  }
+]

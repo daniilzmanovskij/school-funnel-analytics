@@ -1,0 +1,10 @@
+{
+  "tests_run": 39,
+  "tests_executed": 35,
+  "skipped": 4,
+  "failures": 0,
+  "errors": 0,
+  "success": true,
+  "postgres_enabled": false,
+  "scope": "calendar, attribution, defects, family bans, visible evidence, request replay, date validation; optional SQL funnel/median parity and task matching against the shared Python obligation snapshot"
+}

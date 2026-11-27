@@ -1,0 +1,27 @@
+[
+  {
+    "kind": "duplicate_application",
+    "id": "f8c1f2d3-d493-5454-94a0-bd41b829bb4f",
+    "action": "linked, retained outside funnel"
+  },
+  {
+    "kind": "duplicate_application",
+    "id": "a3988597-48a2-5095-8a8c-531f65fc14de",
+    "action": "linked, retained outside funnel"
+  },
+  {
+    "kind": "duplicate_application",
+    "id": "c00d2684-e841-524c-a468-4319176148bf",
+    "action": "linked, retained outside funnel"
+  },
+  {
+    "kind": "duplicate_event",
+    "id": "59a120eb-65ea-55a4-89b6-45f74617c18d",
+    "action": "exact transport duplicate removed"
+  },
+  {
+    "kind": "invalid_event_time",
+    "id": "d45280f9-336e-5d18-a364-0c8de53d38fb",
+    "action": "quarantined; no guessed time"
+  }
+]
